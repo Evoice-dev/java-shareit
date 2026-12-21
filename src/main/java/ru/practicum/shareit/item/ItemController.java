@@ -1,5 +1,6 @@
 package ru.practicum.shareit.item;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import ru.practicum.shareit.item.dto.CommentDto;
+import ru.practicum.shareit.item.dto.ItemDetailsDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.validation.OnCreate;
 
@@ -34,18 +37,26 @@ public class ItemController {
 
     @PatchMapping("/{itemId}")
     public ItemDto update(@RequestHeader(USER_ID_HEADER) long ownerId,
-                          @PathVariable long itemId, @RequestBody ItemDto item) {
+                          @PathVariable long itemId, @Valid @RequestBody ItemDto item) {
         return itemService.update(ownerId, itemId, item);
     }
 
     @GetMapping("/{itemId}")
-    public ItemDto getById(@PathVariable long itemId) {
-        return itemService.getById(itemId);
+    public ItemDetailsDto getById(@RequestHeader(value = USER_ID_HEADER, required = false) Long userId,
+                                  @PathVariable long itemId) {
+        return itemService.getById(userId, itemId);
     }
 
     @GetMapping
-    public List<ItemDto> getByOwner(@RequestHeader(USER_ID_HEADER) long ownerId) {
+    public List<ItemDetailsDto> getByOwner(@RequestHeader(USER_ID_HEADER) long ownerId) {
         return itemService.getByOwner(ownerId);
+    }
+
+    @PostMapping("/{itemId}/comment")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommentDto addComment(@RequestHeader(USER_ID_HEADER) long userId, @PathVariable long itemId,
+                                 @Valid @RequestBody CommentDto comment) {
+        return itemService.addComment(userId, itemId, comment);
     }
 
     @GetMapping("/search")
